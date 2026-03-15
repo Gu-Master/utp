@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" fill="none">
+  <rect width="920" height="560" rx="30" fill="#FFF9EE"/>
+
+  <rect x="80" y="194" width="230" height="172" rx="22" fill="#FFFFFF" stroke="#1A6A95" stroke-width="3"/>
+  <text x="195" y="252" text-anchor="middle" fill="#16324A" font-size="30" font-family="Segoe UI, Arial, sans-serif" font-weight="700">Sender</text>
+  <text x="195" y="288" text-anchor="middle" fill="#3A607A" font-size="20" font-family="Segoe UI, Arial, sans-serif">Seq #, окно, таймер</text>
+
+  <rect x="610" y="194" width="230" height="172" rx="22" fill="#FFFFFF" stroke="#1A6A95" stroke-width="3"/>
+  <text x="725" y="252" text-anchor="middle" fill="#16324A" font-size="30" font-family="Segoe UI, Arial, sans-serif" font-weight="700">Receiver</text>
+  <text x="725" y="288" text-anchor="middle" fill="#3A607A" font-size="20" font-family="Segoe UI, Arial, sans-serif">ACK + SACK</text>
+
+  <rect x="350" y="214" width="220" height="132" rx="20" fill="#E8FDF8" stroke="#0BB5A9" stroke-width="3"/>
+  <text x="460" y="271" text-anchor="middle" fill="#0A4D58" font-size="29" font-family="Segoe UI, Arial, sans-serif" font-weight="700">UDP Network</text>
+  <text x="460" y="301" text-anchor="middle" fill="#0A4D58" font-size="18" font-family="Segoe UI, Arial, sans-serif">может терять пакеты</text>
+
+  <path d="M308 250H346" stroke="#FF6F3C" stroke-width="8" stroke-linecap="round"/>
+  <path d="M574 250H610" stroke="#FF6F3C" stroke-width="8" stroke-linecap="round"/>
+  <path d="M610 318H574" stroke="#3E6ED9" stroke-width="8" stroke-linecap="round"/>
+  <path d="M346 318H308" stroke="#3E6ED9" stroke-width="8" stroke-linecap="round"/>
+
+  <polygon points="338,250 320,240 320,260" fill="#FF6F3C"/>
+  <polygon points="602,250 584,240 584,260" fill="#FF6F3C"/>
+  <polygon points="582,318 600,308 600,328" fill="#3E6ED9"/>
+  <polygon points="316,318 334,308 334,328" fill="#3E6ED9"/>
+
+  <circle cx="460" cy="150" r="64" fill="#FFE9D9" stroke="#FF6F3C" stroke-width="3"/>
+  <text x="460" y="145" text-anchor="middle" fill="#8D3112" font-size="28" font-family="Segoe UI, Arial, sans-serif" font-weight="700">LOSS?</text>
+  <text x="460" y="171" text-anchor="middle" fill="#8D3112" font-size="18" font-family="Segoe UI, Arial, sans-serif">Ретрансляция</text>
+
+  <path d="M410 187C360 205 328 226 306 250" stroke="#FF6F3C" stroke-width="4" stroke-dasharray="8 8"/>
+  <path d="M510 187C560 205 592 226 614 250" stroke="#FF6F3C" stroke-width="4" stroke-dasharray="8 8"/>
+
+  <text x="460" y="395" text-anchor="middle" fill="#1A3855" font-size="24" font-family="Segoe UI, Arial, sans-serif" font-weight="700">
+    Надежность = ACK + таймеры + ретрансляция + управление окном
+  </text>
+</svg>

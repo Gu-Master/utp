@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>uTP: надежная доставка поверх UDP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="network-canvas" aria-hidden="true"></canvas>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="hud">
+    <p class="hud-title">uTP deck</p>
+    <div class="hud-right">
+      <p id="counter" class="counter">1 / 9</p>
+      <button id="prevBtn" class="nav-btn" type="button" aria-label="Предыдущий слайд">←</button>
+      <button id="nextBtn" class="nav-btn" type="button" aria-label="Следующий слайд">→</button>
+    </div>
+  </header>
+
+  <main class="deck">
+    <section class="slide is-active" data-title="Титул">
+      <div class="slide-inner hero">
+        <p class="kicker">Доклад: transport protocols</p>
+        <h1>uTP поверх <span>UDP</span></h1>
+        <p class="lead">uTP делает <strong>надежную доставку</strong> поверх UDP и старается быть «вежливым» к сети: уступать канал, когда растет задержка.</p>
+        <p class="sublead">Расшифровки: uTP = uTorrent Transport Protocol; UDP = User Datagram Protocol (протокол дейтаграмм без соединения); TCP = Transmission Control Protocol.</p>
+        <div class="chip-row">
+          <span class="chip">BEP 29 (спецификация BitTorrent)</span>
+          <span class="chip">ACK/SACK (подтверждения)</span>
+          <span class="chip">LEDBAT (низкий приоритет)</span>
+        </div>
+      </div>
+      <div class="packet-stream" aria-hidden="true"></div>
+    </section>
+
+    <section class="slide" data-title="Симптом в сети">
+      <div class="slide-inner with-media">
+        <div>
+          <h2>Типичный симптом в домашней сети</h2>
+          <div class="cards">
+            <article class="card">
+              <h3>Буферблоат</h3>
+              <p>Большая выгрузка (upload) забивает очередь в роутере, растет RTT (Round-Trip Time, время туда-обратно), веб и звонки начинают лагать.</p>
+            </article>
+            <article class="card">
+              <h3>TCP-конкуренция</h3>
+              <p>Несколько TCP-потоков агрессивно делят канал, интерактивный трафик (страницы, игры, звонки) страдает.</p>
+            </article>
+            <article class="card">
+              <h3>Запрос к протоколу</h3>
+              <p>Нужна надежность и контроль потерь, но без доминирования над «основным» трафиком пользователя.</p>
+            </article>
+          </div>
+        </div>
+        <aside class="media-col">
+          <figure class="gif-card">
+            <img src="./assets/gifs/this-is-fine.gif" alt="Ироничный GIF: this is fine">
+            <figcaption>Когда фоновая выгрузка по TCP решила, что она главная в Wi-Fi (беспроводной сети).</figcaption>
+          </figure>
+          <p class="badge-note">Ирония и факт совпали: высокая очередь = плохой пользовательский опыт (UX, User Experience) для остального трафика.</p>
+        </aside>
+      </div>
+      <div class="packet-stream reverse" aria-hidden="true"></div>
+    </section>
+
+    <section class="slide" data-title="Определение uTP">
+      <div class="slide-inner two-col">
+        <div>
+          <h2>Что такое uTP инженерно</h2>
+          <p class="lead-small">uTP (uTorrent Transport Protocol) описан в BEP 29 (BitTorrent Enhancement Proposal, предложение улучшения BitTorrent) и часто встречается в BitTorrent-клиентах. Он работает поверх UDP, но добавляет надежность и контроль перегрузки на уровне приложения.</p>
+          <ul class="bullet-list">
+            <li><strong>типы пакетов</strong>: <code>ST_SYN</code> (старт), <code>ST_DATA</code> (данные), <code>ST_STATE</code> (служебные/подтверждения), <code>ST_FIN</code> (закрыть), <code>ST_RESET</code> (аварийно оборвать);</li>
+            <li><strong>подтверждения</strong>: <code>ack_nr</code> + ACK (acknowledgement, подтверждение) и SACK (Selective ACK, «селективное» подтверждение);</li>
+            <li><strong>надежность</strong>: <code>seq_nr</code> (номер пакета) + повторная отправка при потерях;</li>
+            <li><strong>управление потоком</strong> (flow control): <code>wnd_size</code> = сколько данных приемник готов принять;</li>
+            <li><strong>тайминги</strong>: <code>timestamp_microseconds</code> и <code>timestamp_difference_microseconds</code> помогают оценивать задержки.</li>
+          </ul>
+        </div>
+        <figure class="diagram-wrap">
+          <img src="./assets/utp-stack.svg" alt="Стек: приложение, uTP, UDP, IP">
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Надежность">
+      <div class="slide-inner two-col">
+        <figure class="diagram-wrap">
+          <img src="./assets/reliability-loop.svg" alt="Цикл надежной доставки, подтверждений и ретрансляции">
+        </figure>
+        <div>
+          <h2>Как uTP делает UDP надежным</h2>
+          <div class="stack-points">
+            <p><strong>1.</strong> Пакеты нумеруются (<code>seq_nr</code>), подтверждаются кумулятивно (<code>ack_nr</code>).</p>
+            <p><strong>2.</strong> SACK (Selective ACK) показывает «дыры» в приеме: какие пакеты пришли не по порядку.</p>
+            <p><strong>3.</strong> При потере делаем retransmission (повторную отправку): по таймауту и через fast retransmit (быстрое переотправление).</p>
+            <p><strong>4.</strong> Receive window (окно приема) <code>wnd_size</code> ограничивает, сколько данных может быть «в полете» (in-flight).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Congestion Control">
+      <div class="slide-inner with-media">
+        <div>
+          <h2>Управление перегрузкой: LEDBAT-подход</h2>
+          <p class="lead-small">Идея простая: если растет задержка, значит в сети появилась очередь. uTP смотрит на задержку и старается держать очередь около целевого уровня, чтобы уступать место интерактивному трафику (веб, игры, звонки).</p>
+          <p class="lead-small">По-человечески: сеть пустая — можно ускоряться; очередь растет — притормозить, чтобы не портить пинг всем остальным.</p>
+          <div class="term-grid">
+            <div class="term-cell"><span>base_delay</span><p>«Базовая» задержка без очередей (обычно минимум из наблюдений).</p></div>
+            <div class="term-cell"><span>queuing_delay</span><p><code>current_delay - base_delay</code>: насколько выросла очередь.</p></div>
+            <div class="term-cell"><span>off_target</span><p><code>CCONTROL_TARGET - queuing_delay</code>: если отрицательно, надо снижать скорость.</p></div>
+            <div class="term-cell"><span>target</span><p>Цель по очереди: около 100 мс (в BEP 29 часто используют <code>CCONTROL_TARGET = 100 ms</code>).</p></div>
+          </div>
+        </div>
+        <aside class="media-col">
+          <figure class="gif-card">
+            <img src="./assets/gifs/cat-typing.gif" alt="Ироничный GIF: кот печатает">
+            <figcaption>Когда ты тюнишь max_window и делаешь вид, что все под контролем.</figcaption>
+          </figure>
+          <p class="badge-note">Тут ирония, но смысл точный: фоновый транспорт низкого приоритета, который ориентируется на рост задержки.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Таймеры и потери">
+      <div class="slide-inner">
+        <h2>Правила потерь и таймаутов (BEP 29)</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>RTO (Retransmission Timeout)</h3>
+            <p>Таймаут повтора: <code>timeout = max(rtt + 4 * rtt_var, 500 ms)</code>, где <code>rtt</code> = RTT, <code>rtt_var</code> = разброс RTT. Начальное значение часто <code>1000 ms</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Быстрая переотправка (fast retransmit)</h3>
+            <p>Если пакет «обогнали» 3 подтверждениями ACK/SACK, его считают потерянным и отправляют заново.</p>
+          </article>
+          <article class="card">
+            <h3>Реакция на потерю (loss)</h3>
+            <p>При подтвержденной потере окно отправки снижается (например, <code>max_window *= 0.5</code>).</p>
+          </article>
+        </div>
+        <p class="footnote">Важно: детали могут различаться между клиентами (libtorrent, uTorrent), но базовая логика совпадает.</p>
+      </div>
+      <div class="packet-stream" aria-hidden="true"></div>
+    </section>
+
+    <section class="slide" data-title="Сравнение">
+      <div class="slide-inner">
+        <h2>uTP vs TCP: сравнение простыми словами</h2>
+        <div class="compare-grid">
+          <div class="compare-head">Критерий</div>
+          <div class="compare-head">TCP</div>
+          <div class="compare-head">uTP</div>
+
+          <div>Надежная доставка</div>
+          <div>Встроена в transport stack</div>
+          <div>Реализована поверх UDP в приложении (user-space)</div>
+
+          <div>Сигнал управления перегрузкой (congestion control)</div>
+          <div>Потери + RTT (алгоритм зависит от реализации)</div>
+          <div>Рост задержки (очереди) + LEDBAT-логика</div>
+
+          <div>Приоритет в shared канале</div>
+          <div>Обычно конкурентный</div>
+          <div>Задуман как lower-than-best-effort</div>
+
+          <div>Типичное применение</div>
+          <div>Веб + API (Application Programming Interface), клиент-сервер</div>
+          <div>P2P (peer-to-peer) и фоновые передачи больших файлов</div>
+        </div>
+        <div class="time-win">
+          <h3>Выигрыш по времени (когда канал перегружен)</h3>
+          <p>При насыщенном исходящем канале (uplink) TCP-потоки могут раздувать очередь до 300-500 мс и выше. uTP старается держать очередь около 100 мс (см. <code>CCONTROL_TARGET</code>), поэтому задержка интерактивных запросов обычно ниже.</p>
+          <p>Оценка выигрыша по отклику: <strong>порядка 200-400 мс</strong> в очереди в типовом сценарии bufferbloat (раздутая очередь). Компромисс: фоновая передача uTP может завершаться дольше, потому что она уступает основному трафику.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Где не применять">
+      <div class="slide-inner">
+        <h2>Границы применимости</h2>
+        <div class="cards">
+          <article class="card warn">
+            <h3>Нужна строгая совместимость</h3>
+            <p>В некоторых корпоративных/операторских сетях UDP (User Datagram Protocol) ограничен политиками.</p>
+          </article>
+          <article class="card warn">
+            <h3>Realtime-трафик</h3>
+            <p>Для голоса/видео чаще берут RTP (Real-time Transport Protocol), WebRTC и QUIC (Quick UDP Internet Connections).</p>
+          </article>
+          <article class="card warn">
+            <h3>Классический backend</h3>
+            <p>Если TCP уже дает нужные SLA (Service Level Agreement, гарантии качества), uTP может быть лишней сложностью.</p>
+          </article>
+        </div>
+      </div>
+      <div class="packet-stream reverse" aria-hidden="true"></div>
+    </section>
+
+    <section class="slide" data-title="Источники">
+      <div class="slide-inner">
+        <h2>Источники для доклада</h2>
+        <ul class="refs-list">
+          <li><strong>BEP 29:</strong> спецификация uTP (BitTorrent Enhancement Proposal).</li>
+          <li><a href="https://www.bittorrent.org/beps/bep_0029.html" target="_blank" rel="noreferrer">https://www.bittorrent.org/beps/bep_0029.html</a></li>
+          <li><strong>RFC 6817:</strong> LEDBAT (Low Extra Delay Background Transport), August 2012.</li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc6817" target="_blank" rel="noreferrer">https://www.rfc-editor.org/rfc/rfc6817</a></li>
+        </ul>
+        <p class="lead">Формулировка для защиты: <strong>uTP</strong> это надежная доставка данных поверх UDP на уровне приложения, которая старается не забивать канал и не раздувать задержку.</p>
+        <p class="hint">Управление: ← →, пробел, колесо мыши, свайп.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="progress-wrap" aria-hidden="true">
+    <div id="progress" class="progress"></div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>

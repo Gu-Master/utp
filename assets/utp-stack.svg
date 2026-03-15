@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" fill="none">
+  <rect width="920" height="560" rx="30" fill="#F2FBFF"/>
+  <rect x="150" y="78" width="620" height="96" rx="18" fill="#FFFFFF" stroke="#1A6A95" stroke-width="3"/>
+  <text x="460" y="136" text-anchor="middle" fill="#16324A" font-size="34" font-family="Segoe UI, Arial, sans-serif" font-weight="700">Приложение</text>
+
+  <rect x="150" y="198" width="620" height="100" rx="18" fill="#FFEDE5" stroke="#FF6F3C" stroke-width="3"/>
+  <text x="460" y="246" text-anchor="middle" fill="#812E12" font-size="34" font-family="Segoe UI, Arial, sans-serif" font-weight="700">uTP (надежность, ACK, окно)</text>
+  <text x="460" y="277" text-anchor="middle" fill="#812E12" font-size="22" font-family="Segoe UI, Arial, sans-serif">Работает в user-space</text>
+
+  <rect x="150" y="322" width="620" height="76" rx="18" fill="#E8FDF8" stroke="#0BB5A9" stroke-width="3"/>
+  <text x="460" y="369" text-anchor="middle" fill="#0A4D58" font-size="32" font-family="Segoe UI, Arial, sans-serif" font-weight="700">UDP</text>
+
+  <rect x="150" y="420" width="620" height="70" rx="18" fill="#EDF3FF" stroke="#3E6ED9" stroke-width="3"/>
+  <text x="460" y="464" text-anchor="middle" fill="#2B468E" font-size="30" font-family="Segoe UI, Arial, sans-serif" font-weight="700">IP / Сеть</text>
+
+  <path d="M795 248L858 248" stroke="#FF6F3C" stroke-width="8" stroke-linecap="round"/>
+  <path d="M151 248L88 248" stroke="#FF6F3C" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="72" cy="248" r="16" fill="#FF6F3C"/>
+  <circle cx="874" cy="248" r="16" fill="#FF6F3C"/>
+  <text x="72" y="253" text-anchor="middle" fill="white" font-size="14" font-family="Segoe UI, Arial, sans-serif">P2P</text>
+  <text x="874" y="253" text-anchor="middle" fill="white" font-size="14" font-family="Segoe UI, Arial, sans-serif">P2P</text>
+</svg>
